@@ -1,0 +1,156 @@
+#include <iostream>
+#include <vector>
+#include <iomanip>
+
+using namespace std;
+
+class Matrix // клас Матриця
+{
+public:
+    int m, n; // розмір матриці m x n (m рядків, n стовпців)
+    vector<vector<double>> a; // елементи матриці a_ij
+
+    // Конструктор за замовчуванням
+    Matrix() : m(0), n(0) {}
+
+    // Конструктор з параметрами (створює нульову матрицю m x n)
+    Matrix(int rows, int cols, double init_val = 0.0)
+    {
+        m = rows;
+        n = cols;
+        a.assign(m, vector<double>(n, init_val));
+    }
+
+    // Конструктор ініціалізації готовим двовимірним вектором
+    Matrix(const vector<vector<double>>& data)
+    {
+        a = data;
+        m = data.size();
+        n = (m > 0) ? data[0].size() : 0;
+    }
+
+    // Метод виводу матриці на екран
+    void print() const
+    {
+        for (int i = 0; i < m; i++)
+        {
+            for (int j = 0; j < n; j++)
+            {
+                cout << setw(8) << a[i][j] << " ";
+            }
+            cout << endl;
+        }
+    }
+
+    // 1. Додавання матриць m x n: c_ij = a_ij + b_ij
+    Matrix add(const Matrix& B) const
+    {
+        if (m != B.m || n != B.n)
+        {
+            cout << "Помилка: розміри матриць для додавання не збігаються!" << endl;
+            return Matrix();
+        }
+        Matrix C(m, n);
+        for (int i = 0; i < m; i++)
+        {
+            for (int j = 0; j < n; j++)
+            {
+                C.a[i][j] = a[i][j] + B.a[i][j];
+            }
+        }
+        return C;
+    }
+
+    // 2. Множення матриці на скаляр alpha: c_ij = alpha * a_ij
+    Matrix multiplyScalar(double alpha) const
+    {
+        Matrix C(m, n);
+        for (int i = 0; i < m; i++)
+        {
+            for (int j = 0; j < n; j++)
+            {
+                C.a[i][j] = alpha * a[i][j];
+            }
+        }
+        return C;
+    }
+
+    // 3. Множення матриці m x n на матрицю n x r (результат m x r)
+    Matrix multiply(const Matrix& B) const
+    {
+        if (n != B.m)
+        {
+            cout << "Помилка: кількість стовпців 1-ї матриці != кількості рядків 2-ї!" << endl;
+            return Matrix();
+        }
+        int r = B.n;
+        Matrix C(m, r, 0.0);
+        for (int i = 0; i < m; i++)
+        {
+            for (int k = 0; k < r; k++)
+            {
+                for (int j = 0; j < n; j++)
+                {
+                    C.a[i][k] += a[i][j] * B.a[j][k];
+                }
+            }
+        }
+        return C;
+    }
+
+    // 4. Транспонування матриці m x n -> матриця n x m: c_ji = a_ij
+    Matrix transpose() const
+    {
+        Matrix C(n, m);
+        for (int i = 0; i < m; i++)
+        {
+            for (int j = 0; j < n; j++)
+            {
+                C.a[j][i] = a[i][j];
+            }
+        }
+        return C;
+    }
+};
+
+int main()
+{
+    // Створення двох матриць 2x3
+    Matrix A({
+        {1, 2, 3},
+        {4, 5, 6}
+    });
+
+    Matrix B({
+        {6, 5, 4},
+        {3, 2, 1}
+    });
+
+    cout << "Матриця A (2x3):" << endl;
+    A.print();
+
+    cout << "\nМатриця B (2x3):" << endl;
+    B.print();
+
+    // Додавання матриць
+    Matrix C_add = A.add(B);
+    cout << "\nA + B:" << endl;
+    C_add.print();
+
+    // Множення на скаляр
+    Matrix C_scal = A.multiplyScalar(2.5);
+    cout << "\nA * 2.5:" << endl;
+    C_scal.print();
+
+    // Транспонування (отримаємо матрицю 3x2)
+    Matrix B_T = B.transpose();
+    cout << "\nТранспонована B^T (3x2):" << endl;
+    B_T.print();
+
+    // Множення матриці A (2x3) на B^T (3x2) -> результат (2x2)
+    Matrix C_mul = A.multiply(B_T);
+    cout << "\nA * B^T (2x2):" << endl;
+    C_mul.print();
+
+    return 0;
+}
